@@ -1,0 +1,26 @@
+{
+  "name": "signalops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Event-driven B2B Operations & Support Command Center with AI Agents, Hybrid RAG (pgvector), Human-in-the-Loop approvals, and n8n orchestration.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@signalops/api",
+    "dev:worker": "npm run dev --workspace=@signalops/ai-worker",
+    "dev:web": "npm run dev --workspace=@signalops/web",
+    "build": "npm run build --workspace=@signalops/shared && npm run build --workspace=@signalops/api && npm run build --workspace=@signalops/ai-worker && npm run build --workspace=@signalops/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "evals": "npm run evals --workspace=@signalops/ai-worker",
+    "db:migrate": "npm run db:migrate --workspace=@signalops/api",
+    "db:seed": "npm run db:seed --workspace=@signalops/api",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d postgres redis n8n",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
