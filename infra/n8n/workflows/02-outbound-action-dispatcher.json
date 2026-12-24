@@ -1,0 +1,90 @@
+{
+  "name": "SignalOps — 02 Outbound Action Dispatcher",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "signalops-action-dispatch",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-outbound",
+      "name": "SignalOps Approved Action Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst headers = $input.first().json.headers || {};\nconst body = $input.first().json.body || {};\nconst secret = $env.SIGNALOPS_HMAC_SECRET || 'signalops_dev_hmac_secret_change_in_prod';\nconst raw = JSON.stringify(body);\nconst ts = headers['x-signalops-timestamp'];\nconst sig = headers['x-signalops-signature'];\nconst expected = 'sha256=' + crypto.createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex');\nif (!ts || !sig || sig !== expected) {\n  throw new Error('Invalid HMAC signature on outbound SignalOps action');\n}\nreturn [{ json: { verified: true, actionType: body.actionType, incidentId: body.incidentId, approvalId: body.approvalId, payload: body.payload, approvedBy: body.approvedBy } }];"
+      },
+      "id": "verify-hmac",
+      "name": "Verify HMAC Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [470, 320]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "conditions": [{ "leftValue": "={{ $json.actionType }}", "rightValue": "create_github_issue", "operator": { "type": "string", "operation": "equals" } }]
+              },
+              "renameOutput": true,
+              "outputKey": "GitHub Issue"
+            },
+            {
+              "conditions": {
+                "conditions": [{ "leftValue": "={{ $json.actionType }}", "rightValue": "notify_slack_oncall", "operator": { "type": "string", "operation": "equals" } }]
+              },
+              "renameOutput": true,
+              "outputKey": "Slack On-Call"
+            },
+            {
+              "conditions": {
+                "conditions": [{ "leftValue": "={{ $json.actionType }}", "rightValue": "send_customer_reply", "operator": { "type": "string", "operation": "equals" } }]
+              },
+              "renameOutput": true,
+              "outputKey": "Customer Email"
+            }
+          ]
+        }
+      },
+      "id": "route-action",
+      "name": "Route by Action Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [730, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nreturn [{ json: { status: 'dispatched', channel: item.actionType, approvalId: item.approvalId, dispatchedAt: new Date().toISOString() } }];"
+      },
+      "id": "audit-ack",
+      "name": "Acknowledge Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1010, 320]
+    }
+  ],
+  "connections": {
+    "SignalOps Approved Action Webhook": {
+      "main": [[{ "node": "Verify HMAC Signature", "type": "main", "index": 0 }]]
+    },
+    "Verify HMAC Signature": {
+      "main": [[{ "node": "Route by Action Type", "type": "main", "index": 0 }]]
+    },
+    "Route by Action Type": {
+      "main": [
+        [{ "node": "Acknowledge Execution", "type": "main", "index": 0 }],
+        [{ "node": "Acknowledge Execution", "type": "main", "index": 0 }],
+        [{ "node": "Acknowledge Execution", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "signalops" }]
+}

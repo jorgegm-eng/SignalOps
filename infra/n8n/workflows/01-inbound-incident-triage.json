@@ -1,0 +1,63 @@
+{
+  "name": "SignalOps — 01 Inbound Incident Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "signalops-inbound-trigger",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-inbound",
+      "name": "External Channel Webhook (Slack/Email/GitHub)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst input = $input.first().json.body ?? $input.first().json;\nconst secret = $env.SIGNALOPS_HMAC_SECRET || 'signalops_dev_hmac_secret_change_in_prod';\nconst payload = {\n  tenantId: input.tenantId || 'tenant_acme_cloud',\n  channel: input.channel || 'n8n_webhook',\n  reporterName: input.reporterName || 'n8n Automation',\n  reporterEmail: input.reporterEmail || 'ops@acme.io',\n  title: input.title || 'External incident triggered via n8n',\n  description: input.description || 'No description provided.',\n  externalId: input.externalId || `n8n-${Date.now()}`,\n  metadata: { sourceWorkflow: '01-inbound-incident-triage' }\n};\nconst rawBody = JSON.stringify(payload);\nconst timestamp = String(Math.floor(Date.now() / 1000));\nconst digest = crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');\nreturn [{ json: { payload, rawBody, timestamp, signature: `sha256=${digest}`, idempotencyKey: payload.externalId } }];"
+      },
+      "id": "sign-hmac",
+      "name": "Normalize & Sign HMAC-SHA256",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SIGNALOPS_API_URL || 'http://host.docker.internal:4000') + '/api/v1/webhooks/n8n' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "content-type", "value": "application/json" },
+            { "name": "x-signalops-signature", "value": "={{ $json.signature }}" },
+            { "name": "x-signalops-timestamp", "value": "={{ $json.timestamp }}" },
+            { "name": "x-idempotency-key", "value": "={{ $json.idempotencyKey }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "string",
+        "body": "={{ $json.rawBody }}",
+        "options": {}
+      },
+      "id": "http-post-signalops",
+      "name": "Dispatch to SignalOps Core API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "External Channel Webhook (Slack/Email/GitHub)": {
+      "main": [[{ "node": "Normalize & Sign HMAC-SHA256", "type": "main", "index": 0 }]]
+    },
+    "Normalize & Sign HMAC-SHA256": {
+      "main": [[{ "node": "Dispatch to SignalOps Core API", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "signalops" }]
+}
