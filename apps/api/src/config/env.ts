@@ -9,7 +9,7 @@ const EnvSchema = z.object({
   DATABASE_URL: z
     .string()
     .min(1)
-    .default("postgresql://signalops:signalops_dev@localhost:5432/signalops"),
+    .default("postgresql://signalops:signalops_dev@localhost:5433/signalops"),
   REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
   WEBHOOK_HMAC_SECRET: z
     .string()

@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: signalops_dev
       POSTGRES_DB: signalops
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
