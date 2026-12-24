@@ -1,0 +1,40 @@
+name: SignalOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Unit Tests, AI Evals & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared contracts
+        run: npm run build --workspace=@signalops/shared
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Run unit tests (HMAC, Hybrid RRF, Guardrails)
+        run: npm test
+
+      - name: Run AI Golden Dataset Evals Gate
+        run: npm run evals
+
+      - name: Production build (API, AI Worker, Next.js Web)
+        run: npm run build
