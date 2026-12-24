@@ -1,4 +1,5 @@
 {
+  "id": "signalops-wf-02-outbound",
   "name": "SignalOps — 02 Outbound Action Dispatcher",
   "nodes": [
     {
@@ -9,6 +10,7 @@
         "options": {}
       },
       "id": "webhook-outbound",
+      "webhookId": "a1b2c3d4-2222-4222-8222-222222222222",
       "name": "SignalOps Approved Action Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,

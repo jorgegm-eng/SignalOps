@@ -1,4 +1,5 @@
 {
+  "id": "signalops-wf-01-inbound",
   "name": "SignalOps — 01 Inbound Incident Triage",
   "nodes": [
     {
@@ -9,6 +10,7 @@
         "options": {}
       },
       "id": "webhook-inbound",
+      "webhookId": "a1b2c3d4-1111-4111-8111-111111111111",
       "name": "External Channel Webhook (Slack/Email/GitHub)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -38,7 +40,8 @@
           ]
         },
         "sendBody": true,
-        "specifyBody": "string",
+        "contentType": "raw",
+        "rawContentType": "application/json",
         "body": "={{ $json.rawBody }}",
         "options": {}
       },

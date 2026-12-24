@@ -48,7 +48,9 @@ services:
       N8N_PORT: 5678
       N8N_PROTOCOL: http
       GENERIC_TIMEZONE: Europe/Madrid
-      WEBHOOK_URL: http://localhost:5678/
+      N8N_WEBHOOK_URL: http://localhost:5678/
+      NODE_FUNCTION_ALLOW_BUILTIN: "crypto"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       N8N_BASIC_AUTH_ACTIVE: "true"
       N8N_BASIC_AUTH_USER: ${N8N_BASIC_AUTH_USER:-admin}
       N8N_BASIC_AUTH_PASSWORD: ${N8N_BASIC_AUTH_PASSWORD:-signalops_n8n_dev}
