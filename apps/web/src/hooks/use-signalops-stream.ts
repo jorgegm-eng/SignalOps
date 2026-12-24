@@ -11,6 +11,10 @@ export function useSignalOpsStream(onEvent?: (event: RealtimeEvent) => void) {
   useEffect(() => {
     const source = new EventSource(`${API_BASE_URL}/api/v1/stream`);
 
+    source.onopen = () => {
+      setConnected(true);
+    };
+
     source.addEventListener("connected", () => {
       setConnected(true);
     });

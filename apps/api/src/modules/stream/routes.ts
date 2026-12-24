@@ -1,16 +1,25 @@
 import type { FastifyInstance } from "fastify";
+import { env } from "../../config/env.js";
 import { eventBus } from "../../infra/event-bus.js";
 
 /**
  * Server-Sent Events (SSE) stream for live Command Center updates.
- * Sends a heartbeat every 20 seconds so proxies/load balancers keep the connection open.
+ * Uses `reply.hijack()` and explicit CORS headers on `reply.raw` because
+ * flushing raw SSE frames bypasses Fastify's post-handler header hook.
  */
 export async function registerStreamRoutes(app: FastifyInstance) {
   app.get("/api/v1/stream", async (request, reply) => {
-    reply.raw.setHeader("Content-Type", "text/event-stream");
-    reply.raw.setHeader("Cache-Control", "no-cache, no-transform");
-    reply.raw.setHeader("Connection", "keep-alive");
-    reply.raw.setHeader("X-Accel-Buffering", "no");
+    reply.hijack();
+
+    const origin = request.headers.origin ?? env.CORS_ORIGIN;
+    reply.raw.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Credentials": "true",
+    });
 
     reply.raw.write(`event: connected\ndata: ${JSON.stringify({ ok: true })}\n\n`);
 
@@ -26,7 +35,5 @@ export async function registerStreamRoutes(app: FastifyInstance) {
       clearInterval(heartbeat);
       unsubscribe();
     });
-
-    return reply;
   });
 }
