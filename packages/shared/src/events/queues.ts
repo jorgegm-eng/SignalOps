@@ -3,9 +3,9 @@
  */
 
 export const QUEUE_NAMES = {
-  INCIDENT_TRIAGE: "signalops:incident-triage",
-  ACTION_DISPATCH: "signalops:action-dispatch",
-  KNOWLEDGE_INDEX: "signalops:knowledge-index",
+  INCIDENT_TRIAGE: "signalops-incident-triage",
+  ACTION_DISPATCH: "signalops-action-dispatch",
+  KNOWLEDGE_INDEX: "signalops-knowledge-index",
 } as const;
 
 export const PUBSUB_CHANNELS = {
