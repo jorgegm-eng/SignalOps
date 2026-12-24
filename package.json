@@ -18,7 +18,8 @@
     "db:migrate": "npm run db:migrate --workspace=@signalops/api",
     "db:seed": "npm run db:seed --workspace=@signalops/api",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d postgres redis n8n",
-    "infra:down": "docker compose -f infra/docker-compose.yml down"
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "n8n:import": "docker exec signalops-n8n n8n import:workflow --separate --input=/workflows"
   },
   "engines": {
     "node": ">=22.0.0"
