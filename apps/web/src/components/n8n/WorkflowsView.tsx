@@ -6,16 +6,16 @@ export function WorkflowsView() {
   const workflows = [
     {
       file: "infra/n8n/workflows/01-inbound-incident-triage.json",
-      name: "01 — Inbound Incident Triage",
+      name: "01 — Ingesta y Triaje de Incidencias",
       direction: "Slack / Email / GitHub → n8n → SignalOps API",
-      security: "HMAC-SHA256 + Timestamp Replay Window (300s) + Idempotency-Key",
+      security: "HMAC-SHA256 + Ventana Anti-Replay (300s) + Clave de Idempotencia",
       endpoint: "POST /api/v1/webhooks/n8n",
     },
     {
       file: "infra/n8n/workflows/02-outbound-action-dispatcher.json",
-      name: "02 — Outbound Action Dispatcher",
+      name: "02 — Despachador de Acciones Aprobadas",
       direction: "SignalOps AI Worker → n8n → GitHub / Slack / Email",
-      security: "Signed Outbound Payload + Switch Router by Action Type",
+      security: "Payload de Salida Firmado + Enrutador Switch por Tipo de Acción",
       endpoint: "POST http://localhost:5678/webhook/signalops-action-dispatch",
     },
   ];
@@ -23,10 +23,10 @@ export function WorkflowsView() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-white">n8n External Orchestration</h1>
+        <h1 className="text-lg font-semibold text-white">Orquestación Externa con n8n</h1>
         <p className="text-xs text-slate-400">
-          External channel integrations are decoupled from core business logic via versioned
-          n8n workflows authenticated with constant-time HMAC-SHA256 signatures.
+          Las integraciones con canales externos están desacopladas del núcleo mediante
+          workflows versionados de n8n autenticados con firmas HMAC-SHA256 en tiempo constante.
         </p>
       </div>
 

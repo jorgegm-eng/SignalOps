@@ -17,7 +17,7 @@ interface KnowledgeBaseViewProps {
 export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewProps) {
   const [title, setTitle] = useState("");
   const [sourceType, setSourceType] = useState("runbook");
-  const [tagsRaw, setTagsRaw] = useState("infrastructure, kubernetes");
+  const [tagsRaw, setTagsRaw] = useState("infraestructura, kubernetes");
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -46,10 +46,10 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-3 lg:col-span-7">
         <div>
-          <h1 className="text-lg font-semibold text-white">Knowledge Base (pgvector RAG)</h1>
+          <h1 className="text-lg font-semibold text-white">Base de Conocimiento (pgvector RAG)</h1>
           <p className="text-xs text-slate-400">
-            Indexed runbooks, postmortems, and SLA policies queried via Hybrid Semantic +
-            Lexical RRF retrieval.
+            Runbooks, postmortems y políticas SLA indexados y consultados mediante búsqueda
+            híbrida semántica + léxica con Reciprocal Rank Fusion (RRF).
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
                 <h3 className="text-sm font-medium text-white">{doc.title}</h3>
               </div>
               <span className="rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
-                {doc.chunkCount} chunks · {doc.sourceType}
+                {doc.chunkCount} fragmentos · {doc.sourceType}
               </span>
             </div>
             <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
@@ -90,15 +90,15 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
       >
         <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
           <Plus className="h-4 w-4 text-indigo-400" />
-          Ingest &amp; Vectorize Runbook
+          Indexar y Vectorizar Runbook
         </h2>
 
         <div>
-          <label className="mb-1 block text-xs text-slate-400">Document Title</label>
+          <label className="mb-1 block text-xs text-slate-400">Título del documento</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Runbook: Redis Eviction & Cache Stampede"
+            placeholder="Runbook: Evicción en Redis y Cache Stampede"
             className="w-full rounded-lg border border-[#232838] bg-[#090b10] px-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
             required
           />
@@ -106,7 +106,7 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Source Type</label>
+            <label className="mb-1 block text-xs text-slate-400">Tipo de fuente</label>
             <select
               value={sourceType}
               onChange={(e) => setSourceType(e.target.value)}
@@ -119,7 +119,7 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Tags (comma separated)</label>
+            <label className="mb-1 block text-xs text-slate-400">Etiquetas (por comas)</label>
             <input
               value={tagsRaw}
               onChange={(e) => setTagsRaw(e.target.value)}
@@ -130,13 +130,13 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
 
         <div>
           <label className="mb-1 block text-xs text-slate-400">
-            Technical Content (min 30 chars)
+            Contenido técnico (mínimo 30 caracteres)
           </label>
           <textarea
             rows={6}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Describe error codes, diagnostic commands, root causes, and remediation steps..."
+            placeholder="Describe códigos de error, comandos de diagnóstico, causas raíz y pasos de remediación..."
             className="w-full rounded-lg border border-[#232838] bg-[#090b10] px-3 py-2 text-xs text-white outline-none focus:border-indigo-500"
             required
           />
@@ -147,7 +147,7 @@ export function KnowledgeBaseView({ documents, onCreateDoc }: KnowledgeBaseViewP
           disabled={submitting}
           className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
         >
-          {submitting ? "Chunking & Indexing..." : "Index into pgvector"}
+          {submitting ? "Fragmentando e indexando..." : "Indexar en pgvector"}
         </button>
       </form>
     </div>

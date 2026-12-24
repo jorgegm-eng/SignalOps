@@ -8,33 +8,33 @@ const DEMO_SCENARIOS = [
     channel: "slack" as const,
     reporterName: "Elena Morales (VP Eng @ FinTechCo)",
     reporterEmail: "elena.morales@fintechco.io",
-    title: "Production HTTP 502 spike + PostgreSQL connection slots exhausted",
+    title: "Pico de errores HTTP 502 en producción + conexiones PostgreSQL agotadas",
     description:
-      "Since 14:05 UTC our EU checkout API is returning HTTP 502 Bad Gateway on 35% of requests. Logs show 'FATAL: remaining connection slots are reserved for non-replication superuser connections'. Multiple enterprise merchants are blocked.",
+      "Desde las 14:05 UTC nuestra API de checkout en EU devuelve HTTP 502 Bad Gateway en el 35% de las peticiones. Los logs muestran 'FATAL: remaining connection slots are reserved'. Varios comercios enterprise están bloqueados.",
   },
   {
     channel: "email" as const,
-    reporterName: "Marcus Vance (IT Admin @ Northstar)",
+    reporterName: "Marcos Vance (IT Admin @ Northstar)",
     reporterEmail: "mvance@northstar-corp.com",
-    title: "Enterprise SSO login failing with ERR_OAUTH_STATE_MISMATCH",
+    title: "Fallo en inicio de sesión SSO Enterprise con ERR_OAUTH_STATE_MISMATCH",
     description:
-      "After enabling our new Okta SAML/OAuth2 gateway, 40+ employees hit an infinite redirect loop and ERR_OAUTH_STATE_MISMATCH right after authenticating. Reproducible on Chrome and Edge.",
+      "Tras activar el nuevo gateway Okta SAML/OAuth2, más de 40 empleados entran en bucle infinito de redirecciones con ERR_OAUTH_STATE_MISMATCH justo después de autenticarse en Chrome y Edge.",
   },
   {
     channel: "github" as const,
-    reporterName: "Sofia Chen (Platform Engineer)",
+    reporterName: "Sofía Chen (Platform Engineer)",
     reporterEmail: "sofia@cloudscale.dev",
-    title: "Duplicate Stripe invoice charges after webhook retry storm",
+    title: "Cargos duplicados de facturas Stripe tras tormenta de reintentos webhook",
     description:
-      "A customer reported being billed twice for invoice #INV-88412 following a 4-second latency spike on our billing worker. Stripe dashboard shows two identical invoice.payment_succeeded deliveries.",
+      "Un cliente reportó haber sido cobrado dos veces en la factura #INV-88412 tras un pico de latencia de 4 segundos en el worker de facturación. Stripe muestra dos entregas idénticas de invoice.payment_succeeded.",
   },
   {
     channel: "web_widget" as const,
     reporterName: "David Ruiz (Automation Lead)",
     reporterEmail: "druiz@logistics-ai.es",
-    title: "n8n sync hitting HTTP 429 Too Many Requests every hour",
+    title: "Sincronización en n8n bloqueada con HTTP 429 Too Many Requests cada hora",
     description:
-      "Our hourly n8n customer sync workflow is failing with HTTP 429 Too Many Requests when pushing 180 records in parallel. Need guidance on rate limit headers and batching.",
+      "Nuestro workflow horario de n8n para sincronizar clientes falla con HTTP 429 Too Many Requests al enviar 180 registros en paralelo. Necesitamos guía sobre límites de tasa y envío por lotes.",
   },
 ];
 

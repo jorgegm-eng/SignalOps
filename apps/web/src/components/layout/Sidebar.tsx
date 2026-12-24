@@ -22,11 +22,11 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof Inbox }> = [
-  { id: "incidents", label: "Incidents Inbox", icon: Inbox },
-  { id: "approvals", label: "HITL Approvals", icon: CheckCircle2 },
-  { id: "knowledge", label: "Knowledge Base (RAG)", icon: BookOpen },
-  { id: "analytics", label: "AI Observability", icon: Activity },
-  { id: "workflows", label: "n8n Orchestration", icon: Workflow },
+  { id: "incidents", label: "Bandeja de Incidencias", icon: Inbox },
+  { id: "approvals", label: "Aprobaciones (HITL)", icon: CheckCircle2 },
+  { id: "knowledge", label: "Base de Conocimiento", icon: BookOpen },
+  { id: "analytics", label: "Observabilidad IA", icon: Activity },
+  { id: "workflows", label: "Orquestación n8n", icon: Workflow },
 ];
 
 export function Sidebar({
@@ -45,7 +45,7 @@ export function Sidebar({
         </div>
         <div>
           <div className="text-sm font-semibold tracking-tight text-white">SignalOps</div>
-          <div className="text-[11px] text-slate-400">AI Ops Command Center</div>
+          <div className="text-[11px] text-slate-400">Centro de Operaciones IA</div>
         </div>
       </div>
 
@@ -55,7 +55,7 @@ export function Sidebar({
         className="mb-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-60"
       >
         <Zap className="h-3.5 w-3.5" />
-        {simulating ? "Simulating..." : "Simulate Live Incident"}
+        {simulating ? "Simulando..." : "Simular Incidencia en Vivo"}
       </button>
 
       <nav className="flex-1 space-y-1">
@@ -94,11 +94,11 @@ export function Sidebar({
             }`}
           />
           <span className="font-medium text-slate-200">
-            {sseConnected ? "Live SSE Connected" : "API Offline / Standby"}
+            {sseConnected ? "SSE en Vivo Conectado" : "API Desconectada"}
           </span>
         </div>
         <p className="mt-1 text-[11px] text-slate-400">
-          Tenant: <code className="text-slate-300">tenant_acme_cloud</code>
+          Organización: <code className="text-slate-300">tenant_acme_cloud</code>
         </p>
       </div>
     </aside>

@@ -65,141 +65,141 @@ ${kbContext}`;
  */
 function runDemoTriage(input: TriagePromptInput): AgentTriageResult {
   const haystack = `${input.title} ${input.description}`.toLowerCase();
-  const topSource = input.citations[0]?.documentTitle ?? "General Operations Runbook";
+  const topSource = input.citations[0]?.documentTitle ?? "Runbook General de Operaciones";
 
-  if (haystack.includes("502") || haystack.includes("504") || haystack.includes("connection slots") || haystack.includes("postgres")) {
+  if (haystack.includes("502") || haystack.includes("504") || haystack.includes("connection slots") || haystack.includes("conexiones") || haystack.includes("postgres")) {
     return validateAndEnforceGuardrails({
       severity: "critical",
       category: "infrastructure",
       confidence: 0.94,
       sentiment: "urgent_frustrated",
-      rootCauseHypothesis: `PostgreSQL connection pool saturation causing upstream HTTP 502/504 responses on checkout APIs. Strongly corroborated by "${topSource}".`,
-      suggestedReply: `Hi ${input.reporterName}, we have confirmed elevated HTTP 502 errors tied to database connection pool saturation in EU. Our infrastructure team is terminating blocking queries and expanding PgBouncer pool capacity. We will share an update within 15 minutes.`,
+      rootCauseHypothesis: `Saturación del pool de conexiones PostgreSQL provocando respuestas HTTP 502/504 en las APIs de checkout. Corroborado con "${topSource}".`,
+      suggestedReply: `Hola ${input.reporterName}, hemos confirmado los errores HTTP 502 causados por saturación del pool de conexiones PostgreSQL en EU. Nuestro equipo de infraestructura está liberando consultas bloqueantes y ampliando PgBouncer. Enviaremos actualización en menos de 15 minutos.`,
       reasoningSteps: [
-        "Detected P1 production availability keywords (HTTP 502 / PostgreSQL connection slots).",
-        `Retrieved top Hybrid RAG match: ${topSource}.`,
-        "Matched SLA policy: P1 availability incidents require immediate On-Call escalation + GitHub tracking issue.",
-        "Applied Human-in-the-Loop guardrail to customer reply and P1 issue creation.",
+        "Detectadas señales críticas P1 de disponibilidad (HTTP 502 / conexiones PostgreSQL agotadas).",
+        `Recuperada cita principal por Hybrid RAG: ${topSource}.`,
+        "Aplicada política SLA: incidencias P1 requieren escalado inmediato a guardia en Slack e issue en GitHub.",
+        "Activado guardrail Human-in-the-Loop para la respuesta al cliente y la creación de issue P1.",
       ],
       proposedActions: [
         {
           type: "notify_slack_oncall",
-          title: "Page #infra-oncall with PgBouncer saturation diagnostics",
-          rationale: "P1 availability impact requires immediate SRE intervention within 15m SLA.",
+          title: "Avisar a #infra-oncall con diagnóstico de saturación en PgBouncer",
+          rationale: "El impacto P1 en disponibilidad requiere intervención SRE dentro del SLA de 15 min.",
           riskLevel: "high",
           requiresApproval: true,
           payload: { channel: "#infra-oncall", incidentId: input.incidentId, severity: "critical" },
         },
         {
           type: "create_github_issue",
-          title: "Open P1 GitHub Issue: EU Checkout Postgres Pool Exhaustion",
-          rationale: "Track root-cause investigation and postmortem action items.",
+          title: "Abrir Issue P1 en GitHub: Saturación de Pool PostgreSQL en Checkout EU",
+          rationale: "Registrar investigación de causa raíz y seguimiento de postmortem.",
           riskLevel: "medium",
           requiresApproval: true,
           payload: { repo: "acme/core-platform", labels: ["P1", "database", "incident"] },
         },
         {
           type: "send_customer_reply",
-          title: `Send status update to ${input.reporterEmail}`,
-          rationale: "Keep enterprise stakeholder informed within SLA acknowledgment window.",
+          title: `Enviar actualización de estado a ${input.reporterEmail}`,
+          rationale: "Mantener informado al cliente enterprise dentro de la ventana SLA.",
           riskLevel: "medium",
           requiresApproval: true,
-          payload: { to: input.reporterEmail, subject: `[SignalOps P1] Update: ${input.title}` },
+          payload: { to: input.reporterEmail, subject: `[SignalOps P1] Actualización: ${input.title}` },
         },
       ],
     });
   }
 
-  if (haystack.includes("oauth") || haystack.includes("sso") || haystack.includes("saml") || haystack.includes("redirect")) {
+  if (haystack.includes("oauth") || haystack.includes("sso") || haystack.includes("saml") || haystack.includes("redirect") || haystack.includes("redirecc")) {
     return validateAndEnforceGuardrails({
       severity: "high",
       category: "authentication",
       confidence: 0.92,
       sentiment: "urgent_frustrated",
-      rootCauseHypothesis: `OAuth2/SSO state cookie mismatch (ERR_OAUTH_STATE_MISMATCH) likely caused by SameSite cookie policy or missing X-Forwarded-Proto header behind reverse proxy. Grounded in "${topSource}".`,
-      suggestedReply: `Hi ${input.reporterName}, we identified the ERR_OAUTH_STATE_MISMATCH loop as an OAuth state cookie / proxy header mismatch on the SSO gateway. Our auth team is flushing stale Redis state keys and verifying SameSite=None; Secure headers now.`,
+      rootCauseHypothesis: `Desajuste de cookies de estado OAuth2/SSO (ERR_OAUTH_STATE_MISMATCH) por política SameSite o cabecera X-Forwarded-Proto ausente tras el proxy inverso. Respaldado por "${topSource}".`,
+      suggestedReply: `Hola ${input.reporterName}, hemos identificado el bucle ERR_OAUTH_STATE_MISMATCH como un desajuste en las cookies de estado OAuth2 y cabeceras del proxy SSO. Estamos limpiando las claves caducadas en Redis y verificando SameSite=None; Secure.`,
       reasoningSteps: [
-        "Identified authentication failure signature (ERR_OAUTH_STATE_MISMATCH / SSO redirect loop).",
-        `Grounded root cause against runbook: ${topSource}.`,
-        "Classified as High (P2) due to multi-user enterprise login blockage.",
-        "Drafted n8n Redis flush runbook + customer response under HITL approval.",
+        "Identificada firma de fallo de autenticación (ERR_OAUTH_STATE_MISMATCH / bucle SSO).",
+        `Causa raíz fundamentada en el runbook: ${topSource}.`,
+        "Clasificada como Alta (P2) por bloqueo de acceso a múltiples usuarios enterprise.",
+        "Preparado runbook en n8n para limpiar Redis y borrador de respuesta bajo aprobación HITL.",
       ],
       proposedActions: [
         {
           type: "trigger_n8n_runbook",
-          title: "Run n8n Runbook: Flush stale OAuth Redis state keys",
-          rationale: "Standard remediation step from OAuth2/SSO Runbook.",
+          title: "Ejecutar Runbook n8n: Limpiar claves OAuth caducadas en Redis",
+          rationale: "Paso de remediación estándar definido en el Runbook de OAuth2/SSO.",
           riskLevel: "medium",
           requiresApproval: true,
           payload: { runbook: "flush-oauth-state-redis", tenant: input.reporterEmail },
         },
         {
           type: "send_customer_reply",
-          title: `Reply to ${input.reporterEmail} with SSO remediation ETA`,
-          rationale: "Provide transparent root cause and ETA to IT administrator.",
+          title: `Responder a ${input.reporterEmail} con diagnóstico y ETA de SSO`,
+          rationale: "Informar al administrador de IT sobre la causa raíz y el tiempo estimado de resolución.",
           riskLevel: "medium",
           requiresApproval: true,
-          payload: { to: input.reporterEmail, subject: `[SignalOps] SSO Investigation: ${input.title}` },
+          payload: { to: input.reporterEmail, subject: `[SignalOps] Investigación SSO: ${input.title}` },
         },
       ],
     });
   }
 
-  if (haystack.includes("stripe") || haystack.includes("billed") || haystack.includes("invoice") || haystack.includes("charge")) {
+  if (haystack.includes("stripe") || haystack.includes("billed") || haystack.includes("cobrad") || haystack.includes("invoice") || haystack.includes("factura") || haystack.includes("charge") || haystack.includes("cargo")) {
     return validateAndEnforceGuardrails({
       severity: "high",
       category: "billing",
       confidence: 0.91,
       sentiment: "urgent_frustrated",
-      rootCauseHypothesis: `Duplicate Stripe webhook delivery during latency spike without idempotency lock on invoice ledger. Matches historical incident "${topSource}".`,
-      suggestedReply: `Hi ${input.reporterName}, we confirmed duplicate processing on the Stripe webhook retry for your invoice. We have queued a refund request for Finance approval and verified idempotency locks to prevent recurrence.`,
+      rootCauseHypothesis: `Entrega duplicada de webhook de Stripe durante un pico de latencia sin bloqueo de idempotencia en el registro de facturas. Coincide con "${topSource}".`,
+      suggestedReply: `Hola ${input.reporterName}, hemos confirmado el procesamiento duplicado del reintento webhook de Stripe en la factura. Hemos encolado la solicitud de reembolso para aprobación de Finanzas y verificado las claves de idempotencia.`,
       reasoningSteps: [
-        "Detected billing integrity impact (duplicate Stripe invoice charge).",
-        `Correlated with historical postmortem: ${topSource}.`,
-        "Enforced strict Human-in-the-Loop gate before external refund or customer communication.",
+        "Detectado impacto en integridad de facturación (cargo duplicado de Stripe).",
+        `Correlacionado con postmortem histórico: ${topSource}.`,
+        "Aplicado bloqueo Human-in-the-Loop obligatorio antes de reembolso o envío externo.",
       ],
       proposedActions: [
         {
           type: "create_github_issue",
-          title: "Open Billing Bug: Verify idempotency constraint on invoice ledger",
-          rationale: "Ensure regression test covers Stripe webhook retry storm.",
+          title: "Abrir Bug de Facturación: Verificar restricción de idempotencia en facturas",
+          rationale: "Asegurar test de regresión frente a tormentas de reintentos de webhooks Stripe.",
           riskLevel: "medium",
           requiresApproval: true,
           payload: { repo: "acme/billing-service", labels: ["billing", "idempotency"] },
         },
         {
           type: "send_customer_reply",
-          title: `Send refund confirmation draft to ${input.reporterEmail}`,
-          rationale: "Communicate confirmed duplicate charge and pending refund.",
+          title: `Enviar borrador de confirmación de reembolso a ${input.reporterEmail}`,
+          rationale: "Comunicar la confirmación del cargo duplicado y el reembolso en curso.",
           riskLevel: "high",
           requiresApproval: true,
-          payload: { to: input.reporterEmail, subject: `[SignalOps Billing] Duplicate Invoice Resolution` },
+          payload: { to: input.reporterEmail, subject: `[SignalOps Facturación] Resolución de Factura Duplicada` },
         },
       ],
     });
   }
 
-  if (haystack.includes("429") || haystack.includes("rate limit") || haystack.includes("n8n")) {
+  if (haystack.includes("429") || haystack.includes("rate limit") || haystack.includes("límites de tasa") || haystack.includes("n8n")) {
     return validateAndEnforceGuardrails({
       severity: "medium",
       category: "api_integration",
       confidence: 0.89,
       sentiment: "neutral",
-      rootCauseHypothesis: `Client workflow exceeded tenant sliding-window rate limit (120 req/min) by dispatching parallel unbatched requests. Grounded in "${topSource}".`,
-      suggestedReply: `Hi ${input.reporterName}, the HTTP 429 responses occur because your tenant API key enforces a 120 req/min sliding window. We recommend enabling n8n SplitInBatches (25 records/batch) with exponential backoff on Retry-After, or upgrading to the Enterprise burst tier.`,
+      rootCauseHypothesis: `El workflow superó la política de Rate Limiting de ventana deslizante (120 req/min por tenant) al enviar peticiones paralelas sin agrupar. Fundamentado en "${topSource}".`,
+      suggestedReply: `Hola ${input.reporterName}, los errores HTTP 429 ocurren porque tu clave API aplica una ventana de 120 req/min. Recomendamos activar SplitInBatches en n8n (25 registros/lote) con backoff exponencial según Retry-After o ampliar al plan Enterprise.`,
       reasoningSteps: [
-        "Matched HTTP 429 rate-limit pattern on high-concurrency n8n workflow.",
-        `Retrieved API Integration Guide: ${topSource}.`,
-        "Classified as Medium severity (no platform outage; client-side throttling).",
+        "Detectado patrón HTTP 429 de límite de peticiones en workflow n8n de alta concurrencia.",
+        `Recuperada guía técnica de API: ${topSource}.`,
+        "Clasificada como severidad Media (sin caída de plataforma; limitación en cliente).",
       ],
       proposedActions: [
         {
           type: "send_customer_reply",
-          title: `Send batching & Retry-After guide to ${input.reporterEmail}`,
-          rationale: "Directly resolves customer's n8n 429 throttling issue.",
+          title: `Enviar guía de lotes y Retry-After a ${input.reporterEmail}`,
+          rationale: "Resuelve directamente el bloqueo HTTP 429 del cliente en n8n.",
           riskLevel: "medium",
           requiresApproval: true,
-          payload: { to: input.reporterEmail, subject: `[SignalOps API] Resolving HTTP 429 in n8n` },
+          payload: { to: input.reporterEmail, subject: `[SignalOps API] Cómo resolver HTTP 429 en n8n` },
         },
       ],
     });
@@ -210,21 +210,21 @@ function runDemoTriage(input: TriagePromptInput): AgentTriageResult {
     category: "general",
     confidence: 0.78,
     sentiment: "neutral",
-    rootCauseHypothesis: `General operational inquiry requiring engineer review. Closest retrieved document: "${topSource}".`,
-    suggestedReply: `Hi ${input.reporterName}, thank you for reaching out. An operations engineer has received your ticket and is reviewing the details now.`,
+    rootCauseHypothesis: `Consulta operativa general que requiere revisión de ingeniería. Documento recuperado más cercano: "${topSource}".`,
+    suggestedReply: `Hola ${input.reporterName}, gracias por contactarnos. Un ingeniero de operaciones ha recibido tu incidencia y está revisando los detalles ahora mismo.`,
     reasoningSteps: [
-      "Analyzed incident description against indexed runbooks.",
-      `Selected closest available citation: ${topSource}.`,
-      "Routed to operator queue for Human-in-the-Loop verification.",
+      "Analizada la descripción de la incidencia frente a los runbooks indexados en pgvector.",
+      `Seleccionada la cita más relevante: ${topSource}.`,
+      "Enrutada a la cola de operadores para verificación Human-in-the-Loop.",
     ],
     proposedActions: [
       {
         type: "send_customer_reply",
-        title: `Send acknowledgment reply to ${input.reporterEmail}`,
-        rationale: "Confirm receipt while engineer investigates.",
+        title: `Enviar acuse de recibo a ${input.reporterEmail}`,
+        rationale: "Confirmar recepción al cliente mientras el equipo investiga.",
         riskLevel: "medium",
         requiresApproval: true,
-        payload: { to: input.reporterEmail, subject: `[SignalOps] Received: ${input.title}` },
+        payload: { to: input.reporterEmail, subject: `[SignalOps] Incidencia recibida: ${input.title}` },
       },
     ],
   });

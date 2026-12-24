@@ -8,20 +8,28 @@ interface ApprovalsQueueViewProps {
   onDecide: (id: string, decision: "approved" | "rejected") => Promise<void>;
 }
 
+const STATUS_ES: Record<string, string> = {
+  pending: "pendiente",
+  approved: "aprobada",
+  rejected: "rechazada",
+  executed: "ejecutada",
+  failed: "fallida",
+};
+
 export function ApprovalsQueueView({ approvals, onDecide }: ApprovalsQueueViewProps) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold text-white">Human-in-the-Loop Approvals</h1>
+        <h1 className="text-lg font-semibold text-white">Aprobaciones Human-in-the-Loop</h1>
         <p className="text-xs text-slate-400">
-          Medium &amp; high risk AI actions require explicit operator review before signed n8n
-          webhook execution.
+          Las acciones de riesgo medio o alto propuestas por la IA requieren revisión explícita
+          antes de despachar el webhook firmado hacia n8n.
         </p>
       </div>
 
       {approvals.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#232838] p-8 text-center text-xs text-slate-500">
-          No approval items yet. Simulate an incident to populate the HITL review queue.
+          No hay aprobaciones pendientes. Simula o crea una incidencia para probar la cola HITL.
         </div>
       ) : (
         <div className="space-y-2.5">
@@ -38,13 +46,13 @@ export function ApprovalsQueueView({ approvals, onDecide }: ApprovalsQueueViewPr
                     {item.actionType}
                   </span>
                   <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] uppercase text-amber-300">
-                    {item.riskLevel}
+                    riesgo {item.riskLevel}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400">{item.rationale}</p>
                 <div className="text-[11px] text-slate-500">
-                  Status: <span className="text-slate-300">{item.status}</span>
-                  {item.reviewerName ? ` · Reviewed by ${item.reviewerName}` : ""}
+                  Estado: <span className="text-slate-300">{STATUS_ES[item.status] ?? item.status}</span>
+                  {item.reviewerName ? ` · Revisado por ${item.reviewerName}` : ""}
                   {item.n8nExecutionStatus ? ` · n8n: ${item.n8nExecutionStatus}` : ""}
                 </div>
               </div>
@@ -55,13 +63,13 @@ export function ApprovalsQueueView({ approvals, onDecide }: ApprovalsQueueViewPr
                     onClick={() => onDecide(item.id, "approved")}
                     className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
                   >
-                    <Check className="h-3.5 w-3.5" /> Approve &amp; Dispatch
+                    <Check className="h-3.5 w-3.5" /> Aprobar y Despachar
                   </button>
                   <button
                     onClick={() => onDecide(item.id, "rejected")}
                     className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
                   >
-                    <X className="h-3.5 w-3.5" /> Reject
+                    <X className="h-3.5 w-3.5" /> Rechazar
                   </button>
                 </div>
               )}

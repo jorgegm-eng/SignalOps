@@ -112,7 +112,7 @@ export type AgentTriageResult = z.infer<typeof AgentTriageResultSchema>;
 
 export const ApprovalDecisionInputSchema = z.object({
   decision: z.enum(["approved", "rejected"]),
-  reviewerName: z.string().min(2).max(100).default("Jorge González"),
+  reviewerName: z.string().min(2).max(100).default("On-Call Engineer"),
   reviewerNote: z.string().max(500).optional(),
 });
 export type ApprovalDecisionInput = z.infer<typeof ApprovalDecisionInputSchema>;

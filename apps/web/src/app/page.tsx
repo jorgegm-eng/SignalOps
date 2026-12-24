@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Sidebar, type NavTab } from "@/components/layout/Sidebar";
 import { IncidentList } from "@/components/incidents/IncidentList";
 import { IncidentDetailPanel } from "@/components/incidents/IncidentDetailPanel";
+import { CreateIncidentModal } from "@/components/incidents/CreateIncidentModal";
 import { ApprovalsQueueView } from "@/components/approvals/ApprovalsQueueView";
 import { KnowledgeBaseView } from "@/components/knowledge/KnowledgeBaseView";
 import { ObservabilityView } from "@/components/analytics/ObservabilityView";
@@ -27,6 +28,7 @@ export default function CommandCenterPage() {
   const [knowledge, setKnowledge] = useState<KnowledgeDocRecord[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsOverview | null>(null);
   const [simulating, setSimulating] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const refreshAll = useCallback(async () => {
     try {
@@ -69,6 +71,19 @@ export default function CommandCenterPage() {
   useEffect(() => {
     void refreshDetail(selectedId);
   }, [selectedId, refreshDetail]);
+
+  const handleCreateIncident = async (input: {
+    channel: string;
+    reporterName: string;
+    reporterEmail: string;
+    title: string;
+    description: string;
+  }) => {
+    const res = await signalOpsApi.createIncident(input);
+    setActiveTab("incidents");
+    setSelectedId(res.incident.id);
+    await refreshAll();
+  };
 
   const handleSimulate = async () => {
     setSimulating(true);
@@ -118,10 +133,10 @@ export default function CommandCenterPage() {
         {events.length > 0 && (
           <div className="mb-4 flex items-center justify-between rounded-lg border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-2 text-xs text-indigo-200">
             <span className="truncate">
-              <strong className="font-semibold">Live Event:</strong> {events[0]?.summary}
+              <strong className="font-semibold">Evento en vivo:</strong> {events[0]?.summary}
             </span>
             <span className="ml-3 shrink-0 font-mono text-[10px] text-indigo-300">
-              {events[0] ? new Date(events[0].timestamp).toLocaleTimeString() : ""}
+              {events[0] ? new Date(events[0].timestamp).toLocaleTimeString("es-ES") : ""}
             </span>
           </div>
         )}
@@ -130,8 +145,16 @@ export default function CommandCenterPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <div className="mb-3 flex items-center justify-between">
-                <h1 className="text-lg font-semibold text-white">Incidents Inbox</h1>
-                <span className="text-xs text-slate-400">{incidents.length} total</span>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-semibold text-white">Bandeja de Incidencias</h1>
+                  <span className="text-xs text-slate-400">({incidents.length})</span>
+                </div>
+                <button
+                  onClick={() => setCreateModalOpen(true)}
+                  className="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/25"
+                >
+                  + Nueva Incidencia
+                </button>
               </div>
               <IncidentList
                 incidents={incidents}
@@ -160,6 +183,12 @@ export default function CommandCenterPage() {
 
         {activeTab === "workflows" && <WorkflowsView />}
       </main>
+
+      <CreateIncidentModal
+        open={createModalOpen}
+        onClose={() => setCreateModalOpen(false)}
+        onCreate={handleCreateIncident}
+      />
     </div>
   );
 }

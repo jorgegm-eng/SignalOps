@@ -20,21 +20,21 @@ export function ObservabilityView({ analytics }: ObservabilityViewProps) {
   };
 
   const cards = [
-    { label: "Total Incidents", value: String(kpis.totalIncidents) },
-    { label: "Avg AI Confidence", value: `${Math.round(kpis.avgConfidence * 100)}%` },
-    { label: "Avg Triage Latency", value: `${kpis.avgLatencyMs} ms` },
-    { label: "Total LLM Tokens", value: kpis.totalTokens.toLocaleString() },
-    { label: "Estimated LLM Cost", value: `$${kpis.totalCostUsd.toFixed(4)}` },
-    { label: "Executed n8n Actions", value: String(kpis.executedActions) },
+    { label: "Total de Incidencias", value: String(kpis.totalIncidents) },
+    { label: "Confianza Media IA", value: `${Math.round(kpis.avgConfidence * 100)}%` },
+    { label: "Latencia Media de Triaje", value: `${kpis.avgLatencyMs} ms` },
+    { label: "Tokens LLM Consumidos", value: kpis.totalTokens.toLocaleString("es-ES") },
+    { label: "Coste Estimado LLM", value: `$${kpis.totalCostUsd.toFixed(4)}` },
+    { label: "Acciones n8n Ejecutadas", value: String(kpis.executedActions) },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-lg font-semibold text-white">AI Observability &amp; LLM Traces</h1>
+        <h1 className="text-lg font-semibold text-white">Observabilidad IA y Trazas LLM</h1>
         <p className="text-xs text-slate-400">
-          Real-time token consumption, model latency, structured-output schema compliance, and
-          incident classification breakdown.
+          Consumo de tokens en tiempo real, latencia del modelo, cumplimiento de esquemas Zod y
+          desglose operativo de ejecuciones.
         </p>
       </div>
 
@@ -53,19 +53,19 @@ export function ObservabilityView({ analytics }: ObservabilityViewProps) {
       </div>
 
       <div className="rounded-xl border border-[#232838] bg-[#11141d] p-4">
-        <h2 className="mb-3 text-sm font-semibold text-white">Recent LLM Execution Traces</h2>
+        <h2 className="mb-3 text-sm font-semibold text-white">Trazas Recientes de Ejecución LLM</h2>
         {!analytics || analytics.recentTraces.length === 0 ? (
-          <p className="text-xs text-slate-500">No traces recorded yet.</p>
+          <p className="text-xs text-slate-500">Todavía no se han registrado trazas.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#232838] text-[11px] uppercase text-slate-400">
                 <tr>
-                  <th className="py-2 pr-4">Provider / Model</th>
-                  <th className="py-2 pr-4">Tokens (in/out)</th>
-                  <th className="py-2 pr-4">Latency</th>
-                  <th className="py-2 pr-4">Cost</th>
-                  <th className="py-2">Zod Guardrail</th>
+                  <th className="py-2 pr-4">Proveedor / Modelo</th>
+                  <th className="py-2 pr-4">Tokens (ent/sal)</th>
+                  <th className="py-2 pr-4">Latencia</th>
+                  <th className="py-2 pr-4">Coste</th>
+                  <th className="py-2">Guardrail Zod</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#232838] text-slate-300">
@@ -81,7 +81,7 @@ export function ObservabilityView({ analytics }: ObservabilityViewProps) {
                     <td className="py-2 pr-4">${t.estimatedCostUsd.toFixed(5)}</td>
                     <td className="py-2">
                       <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">
-                        {t.schemaValid ? "VALID" : "FAILED"}
+                        {t.schemaValid ? "VÁLIDO" : "ERROR"}
                       </span>
                     </td>
                   </tr>

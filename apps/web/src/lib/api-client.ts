@@ -35,6 +35,18 @@ export const signalOpsApi = {
   getIncidentDetail: (id: string) =>
     requestJson<IncidentDetail>(`/api/v1/incidents/${id}`),
 
+  createIncident: (input: {
+    channel: string;
+    reporterName: string;
+    reporterEmail: string;
+    title: string;
+    description: string;
+  }) =>
+    requestJson<{ incident: IncidentRecord; deduplicated: boolean }>(`/api/v1/incidents`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   simulateIncident: (scenarioIndex?: number) =>
     requestJson<{ incident: IncidentRecord }>(`/api/v1/incidents/simulate`, {
       method: "POST",
@@ -51,7 +63,7 @@ export const signalOpsApi = {
   decideApproval: (
     id: string,
     decision: "approved" | "rejected",
-    reviewerName = "Jorge González"
+    reviewerName = "On-Call Engineer"
   ) =>
     requestJson<{ approval: ApprovalRecord }>(`/api/v1/approvals/${id}/decision`, {
       method: "POST",

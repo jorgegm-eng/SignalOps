@@ -8,6 +8,23 @@ interface IncidentListProps {
   onSelect: (id: string) => void;
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  queued: "en cola",
+  triaging: "analizando IA",
+  awaiting_approval: "esperando aprobación",
+  auto_resolved: "auto-resuelta",
+  resolved: "resuelta",
+  escalated: "escalada",
+  failed: "fallida",
+};
+
+const SEVERITY_LABELS: Record<string, string> = {
+  critical: "crítica",
+  high: "alta",
+  medium: "media",
+  low: "baja",
+};
+
 function severityBadge(severity: string | null) {
   switch (severity) {
     case "critical":
@@ -27,10 +44,10 @@ export function IncidentList({ incidents, selectedId, onSelect }: IncidentListPr
   if (incidents.length === 0) {
     return (
       <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#232838] p-6 text-center">
-        <p className="text-sm font-medium text-slate-300">No incidents queued yet</p>
+        <p className="text-sm font-medium text-slate-300">No hay incidencias todavía</p>
         <p className="mt-1 text-xs text-slate-500">
-          Click &ldquo;Simulate Live Incident&rdquo; or trigger the n8n inbound webhook to watch
-          the AI Agent + Hybrid RAG pipeline in action.
+          Pulsa «Simular Incidencia en Vivo» o «+ Nueva Incidencia» para ver en acción al
+          Agente de IA con Hybrid RAG.
         </p>
       </div>
     );
@@ -40,6 +57,10 @@ export function IncidentList({ incidents, selectedId, onSelect }: IncidentListPr
     <div className="space-y-2">
       {incidents.map((inc) => {
         const isSelected = inc.id === selectedId;
+        const badgeText = inc.severity
+          ? (SEVERITY_LABELS[inc.severity] ?? inc.severity)
+          : (STATUS_LABELS[inc.status] ?? inc.status);
+
         return (
           <button
             key={inc.id}
@@ -56,10 +77,10 @@ export function IncidentList({ incidents, selectedId, onSelect }: IncidentListPr
                   inc.severity
                 )}`}
               >
-                {inc.severity ?? inc.status}
+                {badgeText}
               </span>
               <span className="text-[11px] text-slate-500">
-                {inc.channel} · {new Date(inc.createdAt).toLocaleTimeString()}
+                {inc.channel} · {new Date(inc.createdAt).toLocaleTimeString("es-ES")}
               </span>
             </div>
             <h3 className="mt-2 line-clamp-1 text-sm font-medium text-slate-100">
@@ -69,9 +90,9 @@ export function IncidentList({ incidents, selectedId, onSelect }: IncidentListPr
             <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
               <span>{inc.reporterName}</span>
               <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300">
-                {inc.status.replace("_", " ")}
+                {STATUS_LABELS[inc.status] ?? inc.status}
                 {typeof inc.confidence === "number"
-                  ? ` · ${Math.round(inc.confidence * 100)}% conf`
+                  ? ` · ${Math.round(inc.confidence * 100)}% conf.`
                   : ""}
               </span>
             </div>
